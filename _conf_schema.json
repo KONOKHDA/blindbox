@@ -1,0 +1,90 @@
+{
+  "_basic_section": {
+    "description": "=== Basic Settings ===",
+    "type": "text",
+    "invisible": true
+  },
+  "max_image_size_mb": {
+    "description": "Static image size limit (MB)",
+    "type": "float",
+    "default": 1.0,
+    "slider": {
+      "min": 0.1,
+      "max": 10.0,
+      "step": 0.1
+    },
+    "hint": "Static images above this size will be compressed before storage. GIF and video limits are configured separately. Voice files are stored as-is."
+  },
+  "max_gif_size_mb": {
+    "description": "GIF size limit (MB)",
+    "type": "float",
+    "default": 10.0,
+    "slider": {
+      "min": 1.0,
+      "max": 50.0,
+      "step": 0.5
+    },
+    "hint": "GIF files are never compressed. Files above this size will be rejected."
+  },
+  "max_video_size_mb": {
+    "description": "Video size limit (MB)",
+    "type": "float",
+    "default": 10.0,
+    "slider": {
+      "min": 1.0,
+      "max": 100.0,
+      "step": 1.0
+    },
+    "hint": "Videos above this size will be compressed with system ffmpeg when available. If ffmpeg is not installed, oversized videos will be rejected."
+  },
+  "auto_withdraw_seconds": {
+    "description": "Auto withdraw after draw (seconds)",
+    "type": "int",
+    "default": 30,
+    "slider": {
+      "min": 0,
+      "max": 600,
+      "step": 5
+    },
+    "hint": "Set to 0 to disable auto withdraw. The plugin keeps at most 3 bot messages in the same session."
+  },
+  "_access_section": {
+    "description": "=== Access Control ===",
+    "type": "text",
+    "invisible": true
+  },
+  "group_access_mode": {
+    "description": "Group access mode",
+    "type": "string",
+    "options": [
+      "off",
+      "whitelist",
+      "blacklist"
+    ],
+    "default": "off",
+    "hint": "off: no restriction. whitelist: only listed groups can use the plugin. blacklist: listed groups cannot use the plugin."
+  },
+  "group_access_list": {
+    "description": "Group access list",
+    "type": "list",
+    "default": [],
+    "hint": "List of group IDs. Used only when group_access_mode is whitelist or blacklist."
+  },
+  "gallery_rules": {
+    "description": "Gallery rules (JSON)",
+    "type": "text",
+    "default": "[]",
+    "hint": "Example: [{\"gallery\":\"cat\",\"mode\":\"allow_only_groups\",\"groups\":[\"123456\"]}]. mode can be disabled, allow_only_groups, or deny_groups."
+  },
+  "_advanced_section": {
+    "description": "=== Advanced Settings ===",
+    "type": "text",
+    "invisible": true
+  },
+  "napcat_token": {
+    "description": "NapCat access token (optional)",
+    "type": "string",
+    "default": "",
+    "hint": "Some environments need a NapCat token to download QQ media files. Leave empty in most cases and the plugin will try to read it automatically."
+  }
+}

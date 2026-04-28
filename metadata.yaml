@@ -1,6 +1,15 @@
-name: helloworld # 插件唯一识别名，以 astrbot_plugin_ 前缀开头
-display_name: helloworld # 用于展示的名字，可以是方便人类阅读的名字（需要版本 >= v4.5.0，低版本不会报错，请放心填写）
-desc: AstrBot 插件示例。 # 插件简短描述
-version: v1.3.0 # 插件版本号。格式：v1.1.1 或者 v1.1
-author: Soulter # 作者
-repo: https://github.com/Soulter/helloworld # 插件的仓库地址
+name: astrbot_plugin_gacha
+display_name: Gacha 图库
+desc: 通过引用图片、GIF、语音或视频维护图库，并支持随机抽取、群访问控制、图库规则、查询与管理员删除的 AstrBot 插件。
+help: |
+  使用方式：
+  1. 引用一条图片、GIF、语音或视频消息后发送“添加xx”，把内容加入 xx 图库
+  2. 也支持直接携带图片或 GIF 发送“添加xx”
+  3. 发送“来只xx”或“来个xx”，从 xx 图库随机抽一条素材
+  4. 引用 bot 发出的消息并发送“查”或“查询”，查看添加人 ID 和添加时间
+  5. 管理员引用 bot 发出的消息并发送“删除”，删除对应素材
+  6. 普通图片会按配置压缩；GIF 不压缩且受 max_gif_size_mb 限制；视频受 max_video_size_mb 限制，超限时会尝试用系统 ffmpeg 压缩；语音原样保存且不限制大小
+  7. 推荐从 /gacha-webui.html 进入 WebUI；内部接口路径为 /api/plug/astrbot_plugin_gacha/webui（/api/plug/astrbot_plugin_gacha/ui 为兼容别名），支持浏览、筛选、预览、上传和删除素材
+version: v1.4.4
+author: Codex
+repo: ""

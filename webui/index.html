@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gacha 管理台</title>
+    <style>
+      :root {
+        --bg: #edf1f4;
+        --panel: #fbfcfd;
+        --panel-strong: #ffffff;
+        --panel-soft: #f3f6f8;
+        --border: #d7dde3;
+        --border-strong: #c4ccd4;
+        --text: #1e2933;
+        --text-soft: #637180;
+        --accent: #3d5a73;
+        --accent-soft: #e3e9ee;
+        --success: #2f6b52;
+        --success-soft: #e1f0e9;
+        --warning: #8d6831;
+        --warning-soft: #f5ebd9;
+        --danger: #8e4b4b;
+        --danger-soft: #f7e4e4;
+        --shadow: 0 10px 24px rgba(30, 41, 51, 0.05);
+        --radius: 18px;
+        --radius-sm: 12px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+        color: var(--text);
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0)) 0 0 / 100% 180px
+            no-repeat,
+          var(--bg);
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      .app {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 22px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 20px 22px;
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        background: rgba(251, 252, 253, 0.92);
+        box-shadow: var(--shadow);
+      }
+
+      .eyebrow {
+        color: var(--text-soft);
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .topbar h1 {
+        margin: 8px 0 0;
+        font-size: 28px;
+        line-height: 1.05;
+        font-weight: 700;
+      }
+
+      .topbar p {
+        margin: 10px 0 0;
+        color: var(--text-soft);
+        font-size: 14px;
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .button,
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        padding: 0 14px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--panel-strong);
+        color: var(--text);
+        text-decoration: none;
+        cursor: pointer;
+        transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+      }
+
+      .button:hover,
+      button:hover {
+        border-color: var(--border-strong);
+        transform: translateY(-1px);
+      }
+
+      .button:disabled,
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+        transform: none;
+      }
+
+      .button.accent,
+      button.accent {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .button.danger,
+      button.danger {
+        border-color: #e6c7c7;
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+
+      .route-bar {
+        margin-top: 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 0 2px;
+        color: var(--text-soft);
+        font-size: 13px;
+      }
+
+      .route-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.72);
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .route-pill code {
+        font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+        font-size: 12px;
+      }
+
+      .status {
+        display: none;
+        margin-top: 14px;
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        font-size: 14px;
+      }
+
+      .status.open {
+        display: block;
+      }
+
+      .status.info {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .status.success {
+        background: var(--success-soft);
+        color: var(--success);
+      }
+
+      .status.error {
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 16px;
+      }
+
+      .summary-card {
+        min-height: 132px;
+        padding: 18px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      .summary-card .label {
+        font-size: 12px;
+        color: var(--text-soft);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .summary-card .value {
+        margin-top: 14px;
+        font-size: 30px;
+        line-height: 1;
+        font-weight: 700;
+      }
+
+      .summary-card .value.compact {
+        font-size: 16px;
+        line-height: 1.45;
+        font-weight: 600;
+      }
+
+      .summary-card .meta {
+        margin-top: 14px;
+        color: var(--text-soft);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .workspace {
+        margin-top: 16px;
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        gap: 16px;
+      }
+
+      .panel {
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 18px 18px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .panel-title {
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .panel-subtitle {
+        margin-top: 4px;
+        color: var(--text-soft);
+        font-size: 13px;
+      }
+
+      .gallery-total {
+        padding: 8px 10px;
+        border-radius: 999px;
+        background: var(--panel-soft);
+        color: var(--text-soft);
+        font-size: 12px;
+      }
+
+      .gallery-list {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-height: 860px;
+        overflow: auto;
+      }
+
+      .gallery-card {
+        padding: 14px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--panel-soft);
+        cursor: pointer;
+        transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+      }
+
+      .gallery-card:hover {
+        border-color: var(--border-strong);
+        background: #fff;
+        transform: translateY(-1px);
+      }
+
+      .gallery-card.active {
+        border-color: rgba(61, 90, 115, 0.36);
+        background: rgba(227, 233, 238, 0.78);
+      }
+
+      .gallery-name {
+        font-size: 15px;
+        font-weight: 700;
+        word-break: break-all;
+      }
+
+      .gallery-meta {
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        color: var(--text-soft);
+        font-size: 12px;
+      }
+
+      .gallery-summary {
+        margin-top: 8px;
+        color: var(--text-soft);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .content-shell {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .filters {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(180px, 0.7fr)) auto auto;
+        gap: 12px;
+        padding: 18px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .field label {
+        color: var(--text-soft);
+        font-size: 12px;
+      }
+
+      .field input,
+      .field select {
+        width: 100%;
+        height: 42px;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--panel-strong);
+        color: var(--text);
+      }
+
+      .filters .field.actions {
+        justify-content: flex-end;
+      }
+
+      .content-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 18px 0;
+      }
+
+      .result-meta {
+        color: var(--text-soft);
+        font-size: 13px;
+      }
+
+      .record-grid {
+        padding: 18px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 14px;
+        min-height: 240px;
+      }
+
+      .record-card {
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        overflow: hidden;
+        background: var(--panel-strong);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .record-preview {
+        position: relative;
+        height: 172px;
+        background:
+          linear-gradient(180deg, rgba(61, 90, 115, 0.05), rgba(61, 90, 115, 0)),
+          var(--panel-soft);
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+
+      .record-preview img,
+      .record-preview video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .record-preview .placeholder {
+        padding: 16px;
+        text-align: center;
+        color: var(--text-soft);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .type-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(30, 41, 51, 0.7);
+        color: #fff;
+        font-size: 11px;
+        letter-spacing: 0.04em;
+      }
+
+      .record-body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px;
+      }
+
+      .record-title {
+        font-size: 15px;
+        line-height: 1.4;
+        font-weight: 700;
+        word-break: break-all;
+      }
+
+      .record-meta {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 10px;
+        color: var(--text-soft);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .record-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 2px;
+      }
+
+      .record-actions button {
+        flex: 1;
+      }
+
+      .empty-state {
+        min-height: 220px;
+        display: grid;
+        place-items: center;
+        padding: 18px;
+        color: var(--text-soft);
+        text-align: center;
+      }
+
+      .pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 18px 18px;
+      }
+
+      .pagination-meta {
+        color: var(--text-soft);
+        font-size: 13px;
+      }
+
+      .pagination-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(30, 41, 51, 0.36);
+        z-index: 30;
+      }
+
+      .modal.open {
+        display: flex;
+      }
+
+      .modal-card {
+        width: min(1120px, 100%);
+        max-height: 92vh;
+        overflow: auto;
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        border-radius: 24px;
+        background: rgba(251, 252, 253, 0.97);
+        box-shadow: 0 26px 56px rgba(30, 41, 51, 0.2);
+      }
+
+      .modal-card.upload {
+        width: min(900px, 100%);
+      }
+
+      .modal-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 18px 20px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .modal-body {
+        padding: 20px;
+      }
+
+      .detail-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+        gap: 18px;
+      }
+
+      .detail-preview {
+        min-height: 360px;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: var(--panel-soft);
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+
+      .detail-preview img,
+      .detail-preview video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: rgba(255, 255, 255, 0.6);
+      }
+
+      .detail-preview audio {
+        width: calc(100% - 28px);
+      }
+
+      .detail-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .detail-item {
+        padding: 13px 14px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--panel-strong);
+      }
+
+      .detail-item .label {
+        color: var(--text-soft);
+        font-size: 12px;
+      }
+
+      .detail-item .value {
+        margin-top: 8px;
+        font-size: 14px;
+        line-height: 1.55;
+        word-break: break-all;
+      }
+
+      .upload-layout {
+        display: grid;
+        gap: 16px;
+      }
+
+      .upload-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .upload-dropzone {
+        display: grid;
+        gap: 10px;
+        place-items: center;
+        min-height: 170px;
+        padding: 18px;
+        border: 1px dashed var(--border-strong);
+        border-radius: 18px;
+        background: var(--panel-soft);
+        text-align: center;
+        color: var(--text-soft);
+        cursor: pointer;
+        transition: border-color 0.18s ease, background 0.18s ease;
+      }
+
+      .upload-dropzone.dragover {
+        border-color: var(--accent);
+        background: rgba(227, 233, 238, 0.9);
+      }
+
+      .upload-dropzone strong {
+        color: var(--text);
+        font-size: 15px;
+      }
+
+      .upload-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .upload-panel {
+        min-height: 180px;
+        padding: 14px;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: var(--panel-soft);
+      }
+
+      .upload-panel h3 {
+        margin: 0 0 10px;
+        font-size: 14px;
+      }
+
+      .hint {
+        color: var(--text-soft);
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      .file-list,
+      .result-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 9px;
+      }
+
+      .file-row,
+      .result-row {
+        padding: 11px 12px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.84);
+      }
+
+      .file-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .file-name {
+        font-size: 13px;
+        line-height: 1.5;
+        word-break: break-all;
+      }
+
+      .result-row.success {
+        border-color: rgba(47, 107, 82, 0.2);
+        background: rgba(225, 240, 233, 0.72);
+      }
+
+      .result-row.duplicate {
+        border-color: rgba(141, 104, 49, 0.2);
+        background: rgba(245, 235, 217, 0.78);
+      }
+
+      .result-row.error {
+        border-color: rgba(142, 75, 75, 0.2);
+        background: rgba(247, 228, 228, 0.82);
+      }
+
+      .result-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .result-title {
+        font-size: 13px;
+        font-weight: 700;
+        word-break: break-all;
+      }
+
+      .result-status {
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .result-message {
+        margin-top: 6px;
+        color: var(--text-soft);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .upload-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .upload-summary {
+        color: var(--text-soft);
+        font-size: 13px;
+      }
+
+      @media (max-width: 1180px) {
+        .summary {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+
+        .gallery-list {
+          max-height: none;
+        }
+
+        .filters {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 920px) {
+        .detail-layout,
+        .upload-grid,
+        .upload-fields {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .app {
+          padding: 14px;
+        }
+
+        .topbar {
+          flex-direction: column;
+        }
+
+        .summary {
+          grid-template-columns: 1fr;
+        }
+
+        .filters {
+          grid-template-columns: 1fr;
+        }
+
+        .content-toolbar,
+        .pagination,
+        .upload-footer {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .record-meta {
+          grid-template-columns: 1fr;
+        }
+
+        .file-row {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">Gacha Gallery Console</div>
+          <h1>Gacha 管理台</h1>
+          <p>用于浏览、筛选、预览、删除并通过本地文件上传素材。</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="refreshButton">刷新数据</button>
+          <button class="accent" id="openUploadButton">上传素材</button>
+        </div>
+      </header>
+
+      <div class="route-bar">
+        <span>规范入口</span>
+        <a class="route-pill" id="canonicalLink" href="/api/plug/astrbot_plugin_gacha/webui">
+          <code>/api/plug/astrbot_plugin_gacha/webui</code>
+        </a>
+      </div>
+
+      <div class="status" id="statusBar"></div>
+
+      <section class="summary">
+        <article class="summary-card">
+          <div class="label">总记录数</div>
+          <div class="value" id="totalRecords">-</div>
+          <div class="meta">当前可被索引与预览的全部素材。</div>
+        </article>
+        <article class="summary-card">
+          <div class="label">图库数量</div>
+          <div class="value" id="totalGalleries">-</div>
+          <div class="meta">按图库名聚合，支持大小写归一后复用。</div>
+        </article>
+        <article class="summary-card">
+          <div class="label">类型分布</div>
+          <div class="value compact" id="typeSummary">-</div>
+          <div class="meta">图片、GIF、视频与语音的当前占比。</div>
+        </article>
+        <article class="summary-card">
+          <div class="label">最近添加</div>
+          <div class="value compact" id="latestAdded">-</div>
+          <div class="meta">最近一条素材的入库时间。</div>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <aside class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">图库</div>
+              <div class="panel-subtitle">点击左侧图库即可切换筛选</div>
+            </div>
+            <div class="gallery-total" id="galleryTotal">-</div>
+          </div>
+          <div class="gallery-list" id="galleryList"></div>
+        </aside>
+
+        <main class="panel content-shell">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">记录</div>
+              <div class="panel-subtitle">支持关键字、类型和图库筛选，并可直接上传新素材</div>
+            </div>
+          </div>
+
+          <div class="filters">
+            <div class="field">
+              <label for="keywordInput">关键字</label>
+              <input id="keywordInput" type="text" placeholder="图库名、文件名、添加人 ID、记录 ID" />
+            </div>
+            <div class="field">
+              <label for="gallerySelect">图库</label>
+              <select id="gallerySelect">
+                <option value="">全部图库</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="typeSelect">类型</label>
+              <select id="typeSelect">
+                <option value="all">全部类型</option>
+                <option value="image">图片</option>
+                <option value="gif">GIF</option>
+                <option value="video">视频</option>
+                <option value="voice">语音</option>
+              </select>
+            </div>
+            <div class="field actions">
+              <label>&nbsp;</label>
+              <button class="accent" id="applyFilterButton">应用筛选</button>
+            </div>
+            <div class="field actions">
+              <label>&nbsp;</label>
+              <button id="clearFilterButton">清空筛选</button>
+            </div>
+          </div>
+
+          <div class="content-toolbar">
+            <div class="result-meta" id="resultMeta">准备加载记录...</div>
+            <div class="topbar-actions">
+              <button id="jumpUploadButton">上传到当前图库</button>
+            </div>
+          </div>
+
+          <div class="record-grid" id="recordGrid"></div>
+
+          <div class="pagination">
+            <div class="pagination-meta" id="paginationMeta">-</div>
+            <div class="pagination-actions">
+              <button id="prevPageButton">上一页</button>
+              <button id="nextPageButton">下一页</button>
+            </div>
+          </div>
+        </main>
+      </section>
+    </div>
+
+    <div class="modal" id="previewModal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <div class="panel-title">记录详情</div>
+            <div class="panel-subtitle">预览素材并查看入库元数据</div>
+          </div>
+          <button id="closePreviewButton">关闭</button>
+        </div>
+        <div class="modal-body detail-layout">
+          <div class="detail-preview" id="detailPreview"></div>
+          <div class="detail-list" id="detailList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="uploadModal">
+      <div class="modal-card upload">
+        <div class="modal-head">
+          <div>
+            <div class="panel-title">上传素材</div>
+            <div class="panel-subtitle">仅支持本地图片、GIF、语音与视频文件，新图库名优先于下拉选择</div>
+          </div>
+          <button id="closeUploadButton">关闭</button>
+        </div>
+        <div class="modal-body upload-layout">
+          <div class="upload-fields">
+            <div class="field">
+              <label for="uploadGallerySelect">现有图库</label>
+              <select id="uploadGallerySelect">
+                <option value="">选择已有图库</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="uploadGalleryInput">新图库名</label>
+              <input id="uploadGalleryInput" type="text" placeholder="填写后将优先使用这个图库名" />
+            </div>
+          </div>
+
+          <input id="uploadFileInput" type="file" multiple hidden />
+          <div class="upload-dropzone" id="uploadDropzone">
+            <strong>拖拽文件到这里，或点击选择本地文件</strong>
+            <div class="hint">支持单次多文件上传。首版不提供 URL 抓取与规则编辑。</div>
+          </div>
+
+          <div class="upload-grid">
+            <section class="upload-panel">
+              <h3>待上传文件</h3>
+              <div class="hint" id="pendingHint">尚未选择文件。</div>
+              <ul class="file-list" id="pendingFileList"></ul>
+            </section>
+            <section class="upload-panel">
+              <h3>上传结果</h3>
+              <div class="hint" id="uploadResultHint">上传后会逐条显示成功、重复或失败结果。</div>
+              <ul class="result-list" id="uploadResultList"></ul>
+            </section>
+          </div>
+
+          <div class="upload-footer">
+            <div class="upload-summary" id="uploadSummary">未开始上传</div>
+            <div class="topbar-actions">
+              <button id="clearUploadButton">清空文件</button>
+              <button class="accent" id="submitUploadButton">开始上传</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const state = {
+        overview: null,
+        galleries: [],
+        records: [],
+        page: 1,
+        pageSize: 24,
+        total: 0,
+        totalPages: 1,
+        gallery: "",
+        keyword: "",
+        recordType: "all",
+        selectedRecord: null,
+        pendingFiles: [],
+        uploadResults: [],
+        uploadSummary: null,
+        isUploading: false,
+      };
+
+      const elements = {
+        canonicalLink: document.getElementById("canonicalLink"),
+        statusBar: document.getElementById("statusBar"),
+        totalRecords: document.getElementById("totalRecords"),
+        totalGalleries: document.getElementById("totalGalleries"),
+        typeSummary: document.getElementById("typeSummary"),
+        latestAdded: document.getElementById("latestAdded"),
+        galleryTotal: document.getElementById("galleryTotal"),
+        galleryList: document.getElementById("galleryList"),
+        gallerySelect: document.getElementById("gallerySelect"),
+        keywordInput: document.getElementById("keywordInput"),
+        typeSelect: document.getElementById("typeSelect"),
+        resultMeta: document.getElementById("resultMeta"),
+        recordGrid: document.getElementById("recordGrid"),
+        paginationMeta: document.getElementById("paginationMeta"),
+        prevPageButton: document.getElementById("prevPageButton"),
+        nextPageButton: document.getElementById("nextPageButton"),
+        previewModal: document.getElementById("previewModal"),
+        detailPreview: document.getElementById("detailPreview"),
+        detailList: document.getElementById("detailList"),
+        uploadModal: document.getElementById("uploadModal"),
+        uploadGallerySelect: document.getElementById("uploadGallerySelect"),
+        uploadGalleryInput: document.getElementById("uploadGalleryInput"),
+        uploadDropzone: document.getElementById("uploadDropzone"),
+        uploadFileInput: document.getElementById("uploadFileInput"),
+        pendingHint: document.getElementById("pendingHint"),
+        pendingFileList: document.getElementById("pendingFileList"),
+        uploadResultHint: document.getElementById("uploadResultHint"),
+        uploadResultList: document.getElementById("uploadResultList"),
+        uploadSummary: document.getElementById("uploadSummary"),
+        clearUploadButton: document.getElementById("clearUploadButton"),
+        submitUploadButton: document.getElementById("submitUploadButton"),
+      };
+
+      const pageBase = (() => {
+        const configuredBase =
+          typeof window.__GACHA_WEBUI_BASE__ === "string" ? window.__GACHA_WEBUI_BASE__ : "";
+        if (configuredBase) {
+          return new URL(
+            configuredBase.endsWith("/") ? configuredBase : `${configuredBase}/`,
+            window.location.origin
+          ).toString();
+        }
+        const path = window.location.pathname.endsWith("/")
+          ? window.location.pathname
+          : `${window.location.pathname}/`;
+        return `${window.location.origin}${path}`;
+      })();
+
+      const canonicalBase = `${window.location.origin}/api/plug/astrbot_plugin_gacha/webui`;
+      elements.canonicalLink.href = canonicalBase;
+      const mediaUrlCache = new Map();
+
+      function endpoint(path) {
+        return new URL(path, pageBase).toString();
+      }
+
+      function getStoredToken() {
+        const candidates = [
+          localStorage.getItem("token"),
+          localStorage.getItem("astrbot_token"),
+          localStorage.getItem("astrbot-token"),
+          localStorage.getItem("Authorization"),
+          sessionStorage.getItem("token"),
+          sessionStorage.getItem("astrbot_token"),
+          sessionStorage.getItem("astrbot-token"),
+          sessionStorage.getItem("Authorization"),
+        ];
+        const token = candidates.find(Boolean);
+        if (!token) {
+          return "";
+        }
+        return token.startsWith("Bearer ") ? token : `Bearer ${token}`;
+      }
+
+      function buildAuthHeaders(headersInit = {}) {
+        const headers = new Headers(headersInit);
+        const token = getStoredToken();
+        if (token && !headers.has("Authorization")) {
+          headers.set("Authorization", token);
+        }
+        return headers;
+      }
+
+      async function requestData(path, options = {}) {
+        const headers = buildAuthHeaders(options.headers || {});
+        const isFormData = options.body instanceof FormData;
+        if (options.body && !isFormData && !headers.has("Content-Type")) {
+          headers.set("Content-Type", "application/json");
+        }
+
+        const response = await fetch(endpoint(path), {
+          credentials: "include",
+          ...options,
+          headers,
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || payload.status === "error") {
+          throw new Error(payload.message || `请求失败 (${response.status})`);
+        }
+        return payload.data;
+      }
+
+      function setStatus(message, type = "info") {
+        if (!message) {
+          elements.statusBar.className = "status";
+          elements.statusBar.textContent = "";
+          return;
+        }
+        elements.statusBar.className = `status open ${type}`;
+        elements.statusBar.textContent = message;
+      }
+
+      function formatTypeSummary(typeCounts = {}) {
+        const entries = Object.entries(typeCounts);
+        if (!entries.length) {
+          return "-";
+        }
+        return entries
+          .sort(([left], [right]) => left.localeCompare(right))
+          .map(([type, count]) => `${displayType(type)} ${count}`)
+          .join(" / ");
+      }
+
+      function displayType(type) {
+        const mapping = {
+          image: "图片",
+          gif: "GIF",
+          video: "视频",
+          voice: "语音",
+        };
+        return mapping[type] || type || "未知";
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      function formatBytes(value) {
+        if (!value) {
+          return "0 B";
+        }
+        const units = ["B", "KB", "MB", "GB"];
+        let size = Number(value);
+        let unitIndex = 0;
+        while (size >= 1024 && unitIndex < units.length - 1) {
+          size /= 1024;
+          unitIndex += 1;
+        }
+        if (unitIndex === 0) {
+          return `${Math.round(size)} ${units[unitIndex]}`;
+        }
+        return `${size.toFixed(2)} ${units[unitIndex]}`;
+      }
+
+      function resolveMediaEndpoint(record) {
+        return new URL(record.media_url, pageBase).toString();
+      }
+
+      async function fetchMediaBlobUrl(record) {
+        if (!record || !record.exists) {
+          return "";
+        }
+        if (record.media_blob_url) {
+          return record.media_blob_url;
+        }
+        if (mediaUrlCache.has(record.id)) {
+          record.media_blob_url = mediaUrlCache.get(record.id);
+          return record.media_blob_url;
+        }
+
+        const response = await fetch(resolveMediaEndpoint(record), {
+          credentials: "include",
+          headers: buildAuthHeaders(),
+        });
+        if (!response.ok) {
+          throw new Error(`素材加载失败 (${response.status})`);
+        }
+
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        mediaUrlCache.set(record.id, blobUrl);
+        record.media_blob_url = blobUrl;
+        return blobUrl;
+      }
+
+      async function preloadRecordMedia(records) {
+        const snapshot = records.map((item) => item.id).join(",");
+        const imageRecords = records.filter(
+          (item) =>
+            item.exists &&
+            item.preview_type === "image" &&
+            !item.media_blob_url &&
+            !item.media_blob_error
+        );
+
+        if (!imageRecords.length) {
+          return;
+        }
+
+        await Promise.all(
+          imageRecords.map(async (item) => {
+            try {
+              await fetchMediaBlobUrl(item);
+            } catch (_error) {
+              item.media_blob_error = true;
+            }
+          })
+        );
+
+        if (snapshot === state.records.map((item) => item.id).join(",")) {
+          renderRecords();
+        }
+      }
+
+      function refreshSummary(overview) {
+        elements.totalRecords.textContent = overview.total_records ?? "-";
+        elements.totalGalleries.textContent = overview.total_galleries ?? "-";
+        elements.typeSummary.textContent = formatTypeSummary(overview.type_counts);
+        elements.latestAdded.textContent = overview.last_added_at || "-";
+      }
+
+      function syncGallerySelect() {
+        const options = ['<option value="">全部图库</option>']
+          .concat(
+            state.galleries.map(
+              (item) =>
+                `<option value="${escapeHtml(item.gallery)}">${escapeHtml(item.gallery)} (${item.count})</option>`
+            )
+          )
+          .join("");
+        elements.gallerySelect.innerHTML = options;
+        elements.gallerySelect.value = state.gallery;
+        elements.uploadGallerySelect.innerHTML =
+          '<option value="">选择已有图库</option>' +
+          state.galleries
+            .map(
+              (item) =>
+                `<option value="${escapeHtml(item.gallery)}">${escapeHtml(item.gallery)} (${item.count})</option>`
+            )
+            .join("");
+        if (state.gallery) {
+          elements.uploadGallerySelect.value = state.gallery;
+        }
+      }
+
+      function renderGalleryList() {
+        const totalGalleryCount = state.galleries.length;
+        elements.galleryTotal.textContent = `${totalGalleryCount} 个图库`;
+        const allCount = state.galleries.reduce((sum, item) => sum + item.count, 0);
+        const rows = [
+          {
+            gallery: "",
+            label: "全部图库",
+            count: allCount,
+            type_counts: {},
+            latest_at: "",
+            summary: "显示当前所有素材记录",
+          },
+          ...state.galleries.map((item) => ({
+            ...item,
+            label: item.gallery,
+            summary: formatTypeSummary(item.type_counts),
+          })),
+        ];
+
+        elements.galleryList.innerHTML = rows
+          .map((item) => {
+            const active = state.gallery === item.gallery ? "active" : "";
+            return `
+              <article class="gallery-card ${active}" data-gallery="${encodeURIComponent(item.gallery)}">
+                <div class="gallery-name">${escapeHtml(item.label)}</div>
+                <div class="gallery-meta">
+                  <span>${item.count} 条</span>
+                  <span>${escapeHtml(item.latest_at || "—")}</span>
+                </div>
+                <div class="gallery-summary">${escapeHtml(item.summary)}</div>
+              </article>
+            `;
+          })
+          .join("");
+
+        elements.galleryList.querySelectorAll(".gallery-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            state.gallery = decodeURIComponent(card.dataset.gallery || "");
+            state.page = 1;
+            syncGallerySelect();
+            renderGalleryList();
+            void loadRecords();
+          });
+        });
+      }
+
+      function renderCardPreview(record) {
+        if (!record.exists) {
+          return '<div class="placeholder">素材文件缺失，请考虑重新上传或删除记录。</div>';
+        }
+        if (record.type === "voice" && record.preview_type === "file") {
+          return '<div class="placeholder">当前语音格式无法在浏览器内直接播放。<br />点击“查看详情”后可下载或新标签打开。</div>';
+        }
+        if (record.preview_type === "audio") {
+          return '<div class="placeholder">语音素材<br />点击“查看详情”后可直接播放。</div>';
+        }
+        if (record.preview_type === "video") {
+          return '<div class="placeholder">视频素材<br />点击“查看详情”后可播放。</div>';
+        }
+        if (!record.media_blob_url) {
+          return '<div class="placeholder">正在加载图片预览...</div>';
+        }
+        return `<img src="${record.media_blob_url}" alt="${escapeHtml(record.filename || "preview")}" loading="lazy" />`;
+      }
+
+      function renderRecords() {
+        if (!state.records.length) {
+          elements.recordGrid.innerHTML =
+            '<div class="empty-state">当前条件下没有记录。可以切换图库、清空筛选，或直接上传新素材。</div>';
+          elements.resultMeta.textContent = "当前无匹配记录";
+          elements.paginationMeta.textContent = "0 条记录";
+          elements.prevPageButton.disabled = true;
+          elements.nextPageButton.disabled = true;
+          return;
+        }
+
+        const scopeLabel = state.gallery ? `图库「${state.gallery}」` : "全部图库";
+        elements.resultMeta.textContent = `${scopeLabel} · ${state.total} 条记录`;
+
+        elements.recordGrid.innerHTML = state.records
+          .map(
+            (record) => `
+              <article class="record-card">
+                <div class="record-preview">
+                  ${renderCardPreview(record)}
+                  <span class="type-badge">${escapeHtml(record.type_label)}</span>
+                </div>
+                <div class="record-body">
+                  <div class="record-title">${escapeHtml(record.filename || "未命名文件")}</div>
+                  <div class="record-meta">
+                    <div>图库：${escapeHtml(record.gallery || "-")}</div>
+                    <div>大小：${escapeHtml(record.size_text || "-")}</div>
+                    <div>添加人：${escapeHtml(record.added_by_id || "-")}</div>
+                    <div>时间：${escapeHtml(record.added_at || "-")}</div>
+                  </div>
+                  <div class="record-actions">
+                    <button data-action="preview" data-id="${escapeHtml(record.id)}">查看详情</button>
+                    <button class="danger" data-action="delete" data-id="${escapeHtml(record.id)}">删除</button>
+                  </div>
+                </div>
+              </article>
+            `
+          )
+          .join("");
+
+        elements.recordGrid.querySelectorAll("button[data-action]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const record = state.records.find((item) => item.id === button.dataset.id);
+            if (!record) {
+              return;
+            }
+            if (button.dataset.action === "preview") {
+              void openPreview(record);
+              return;
+            }
+            void deleteRecord(record);
+          });
+        });
+
+        const start = (state.page - 1) * state.pageSize + 1;
+        const end = Math.min(state.page * state.pageSize, state.total);
+        elements.paginationMeta.textContent = `${start}-${end} / ${state.total} 条记录，第 ${state.page} / ${state.totalPages} 页`;
+        elements.prevPageButton.disabled = state.page <= 1;
+        elements.nextPageButton.disabled = state.page >= state.totalPages;
+      }
+
+      function renderDetailPreview(record) {
+        if (!record.exists) {
+          return '<div class="placeholder">素材文件缺失。</div>';
+        }
+        if (record.type === "voice" && record.preview_type === "file") {
+          return '<div class="placeholder">当前语音格式暂不支持浏览器内直接播放。<br />可以使用下方“新标签打开”下载，或交给系统播放器处理。</div>';
+        }
+        if (record.preview_type === "audio") {
+          if (!record.media_blob_url) {
+            return '<div class="placeholder">正在加载语音素材...</div>';
+          }
+          return `<audio controls src="${record.media_blob_url}"></audio>`;
+        }
+        if (record.preview_type === "video") {
+          if (!record.media_blob_url) {
+            return '<div class="placeholder">正在加载视频素材...</div>';
+          }
+          return `<video controls preload="metadata"><source src="${record.media_blob_url}" /></video>`;
+        }
+        if (!record.media_blob_url) {
+          return '<div class="placeholder">正在加载图片素材...</div>';
+        }
+        return `<img src="${record.media_blob_url}" alt="${escapeHtml(record.filename || "preview")}" />`;
+      }
+
+      function renderDetailPanel(record) {
+        elements.detailPreview.innerHTML = renderDetailPreview(record);
+        elements.detailList.innerHTML = `
+          <div class="detail-item">
+            <div class="label">记录 ID</div>
+            <div class="value">${escapeHtml(record.record_id || record.id || "-")}</div>
+          </div>
+          <div class="detail-item">
+            <div class="label">文件名</div>
+            <div class="value">${escapeHtml(record.filename || "-")}</div>
+          </div>
+          <div class="detail-item">
+            <div class="label">图库</div>
+            <div class="value">${escapeHtml(record.gallery || "-")}</div>
+          </div>
+          <div class="detail-item">
+            <div class="label">类型 / 尺寸</div>
+            <div class="value">${escapeHtml(record.type_label || "-")} / ${escapeHtml(record.dimensions_text || "-")}</div>
+          </div>
+          <div class="detail-item">
+            <div class="label">大小 / 是否压缩</div>
+            <div class="value">${escapeHtml(record.size_text || "-")} / ${record.compressed ? "是" : "否"}</div>
+          </div>
+          <div class="detail-item">
+            <div class="label">添加人 / 平台</div>
+            <div class="value">${escapeHtml(record.added_by_id || "-")} / ${escapeHtml(record.platform || "-")}</div>
+          </div>
+          <div class="detail-item">
+            <div class="label">会话 / 来源消息</div>
+            <div class="value">${escapeHtml(record.session_id || "-")} / ${escapeHtml(record.source_message_id || "-")}</div>
+          </div>
+          <div class="detail-item">
+            <div class="label">添加时间</div>
+            <div class="value">${escapeHtml(record.added_at || "-")}</div>
+          </div>
+          <div class="detail-item">
+            <div class="label">操作</div>
+            <div class="value">
+              <div class="topbar-actions">
+                <button id="detailOpenButton">新标签打开</button>
+                <button class="danger" id="detailDeleteButton">删除该记录</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const openButton = document.getElementById("detailOpenButton");
+        if (openButton) {
+          openButton.addEventListener("click", () => void openMediaInNewTab(record));
+        }
+        const deleteButton = document.getElementById("detailDeleteButton");
+        if (deleteButton) {
+          deleteButton.addEventListener("click", () => void deleteRecord(record));
+        }
+      }
+
+      async function openPreview(record) {
+        state.selectedRecord = record;
+        elements.previewModal.classList.add("open");
+        renderDetailPanel(record);
+
+        if (!record.exists || record.media_blob_url || record.media_blob_error) {
+          return;
+        }
+
+        try {
+          await fetchMediaBlobUrl(record);
+          if (state.selectedRecord?.id === record.id) {
+            renderDetailPanel(record);
+          }
+        } catch (error) {
+          record.media_blob_error = true;
+          setStatus(error.message || "素材加载失败。", "error");
+        }
+      }
+
+      async function openMediaInNewTab(record) {
+        if (!record.exists) {
+          setStatus("素材文件不存在。", "error");
+          return;
+        }
+        try {
+          const mediaUrl = await fetchMediaBlobUrl(record);
+          window.open(mediaUrl, "_blank", "noopener,noreferrer");
+        } catch (error) {
+          setStatus(error.message || "素材加载失败。", "error");
+        }
+      }
+
+      function closePreview() {
+        state.selectedRecord = null;
+        elements.previewModal.classList.remove("open");
+        elements.detailPreview.innerHTML = "";
+        elements.detailList.innerHTML = "";
+      }
+
+      function openUpload(prefillCurrentGallery = false) {
+        if (prefillCurrentGallery) {
+          elements.uploadGalleryInput.value = "";
+          elements.uploadGallerySelect.value = state.gallery || "";
+        }
+        elements.uploadModal.classList.add("open");
+      }
+
+      function closeUpload() {
+        elements.uploadModal.classList.remove("open");
+      }
+
+      function mergePendingFiles(fileList) {
+        const incoming = Array.from(fileList || []);
+        const existingKeys = new Set(
+          state.pendingFiles.map((file) => `${file.name}-${file.size}-${file.lastModified}`)
+        );
+        for (const file of incoming) {
+          const key = `${file.name}-${file.size}-${file.lastModified}`;
+          if (!existingKeys.has(key)) {
+            state.pendingFiles.push(file);
+            existingKeys.add(key);
+          }
+        }
+        renderPendingFiles();
+      }
+
+      function renderPendingFiles() {
+        if (!state.pendingFiles.length) {
+          elements.pendingHint.textContent = "尚未选择文件。";
+          elements.pendingFileList.innerHTML = "";
+          syncUploadActions();
+          return;
+        }
+
+        elements.pendingHint.textContent = `已选择 ${state.pendingFiles.length} 个文件。`;
+        elements.pendingFileList.innerHTML = state.pendingFiles
+          .map(
+            (file, index) => `
+              <li class="file-row">
+                <div class="file-name">${escapeHtml(file.name)} · ${formatBytes(file.size)}</div>
+                <button data-remove-file="${index}">移除</button>
+              </li>
+            `
+          )
+          .join("");
+
+        elements.pendingFileList.querySelectorAll("button[data-remove-file]").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.pendingFiles.splice(Number(button.dataset.removeFile), 1);
+            renderPendingFiles();
+          });
+        });
+        syncUploadActions();
+      }
+
+      function renderUploadResults() {
+        if (!state.uploadResults.length) {
+          elements.uploadResultHint.textContent = "上传后会逐条显示成功、重复或失败结果。";
+          elements.uploadResultList.innerHTML = "";
+          if (!state.isUploading) {
+            elements.uploadSummary.textContent = "未开始上传";
+          }
+          return;
+        }
+
+        elements.uploadResultHint.textContent = `最近一次上传共返回 ${state.uploadResults.length} 条结果。`;
+        elements.uploadResultList.innerHTML = state.uploadResults
+          .map(
+            (item) => `
+              <li class="result-row ${escapeHtml(item.status)}">
+                <div class="result-head">
+                  <div class="result-title">${escapeHtml(item.filename)}</div>
+                  <div class="result-status">${escapeHtml(item.status)}</div>
+                </div>
+                <div class="result-message">
+                  ${escapeHtml(item.message || "-")}
+                  ${
+                    item.record_id
+                      ? `<br />记录 ID：${escapeHtml(item.record_id)}`
+                      : ""
+                  }
+                  ${
+                    item.type_label
+                      ? `<br />类型：${escapeHtml(item.type_label)}`
+                      : ""
+                  }
+                </div>
+              </li>
+            `
+          )
+          .join("");
+
+        if (state.uploadSummary) {
+          elements.uploadSummary.textContent = `上传到「${state.uploadSummary.gallery}」：成功 ${state.uploadSummary.success}，重复 ${state.uploadSummary.duplicate}，失败 ${state.uploadSummary.error}`;
+        }
+      }
+
+      function syncUploadActions() {
+        elements.clearUploadButton.disabled = state.isUploading || !state.pendingFiles.length;
+        elements.submitUploadButton.disabled = state.isUploading || !state.pendingFiles.length;
+        elements.submitUploadButton.textContent = state.isUploading ? "上传中..." : "开始上传";
+      }
+
+      function resolveUploadGallery() {
+        const inputValue = elements.uploadGalleryInput.value.trim();
+        if (inputValue) {
+          return inputValue;
+        }
+        return elements.uploadGallerySelect.value.trim();
+      }
+
+      async function submitUpload() {
+        const gallery = resolveUploadGallery();
+        if (!gallery) {
+          setStatus("请先选择现有图库或填写新图库名。", "error");
+          return;
+        }
+        if (!state.pendingFiles.length) {
+          setStatus("请先选择至少一个本地文件。", "error");
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("gallery", gallery);
+        for (const file of state.pendingFiles) {
+          formData.append("files", file, file.name);
+        }
+
+        state.isUploading = true;
+        syncUploadActions();
+        elements.uploadSummary.textContent = "正在上传文件...";
+
+        try {
+          const data = await requestData("upload", {
+            method: "POST",
+            body: formData,
+          });
+          state.uploadResults = data.items || [];
+          state.uploadSummary = {
+            gallery: data.gallery || gallery,
+            success: data.summary?.success || 0,
+            duplicate: data.summary?.duplicate || 0,
+            error: data.summary?.error || 0,
+          };
+          renderUploadResults();
+          if ((data.summary?.success || 0) > 0 || (data.summary?.duplicate || 0) > 0) {
+            state.pendingFiles = [];
+            renderPendingFiles();
+            state.gallery = data.gallery || state.gallery;
+            syncGallerySelect();
+            await loadOverview();
+            await loadGalleries();
+            await loadRecords();
+          }
+          setStatus("上传处理完成。", "success");
+        } catch (error) {
+          setStatus(error.message || "上传失败。", "error");
+        } finally {
+          state.isUploading = false;
+          syncUploadActions();
+        }
+      }
+
+      async function deleteRecord(record) {
+        const confirmed = window.confirm(`确认删除 ${record.filename || "这条记录"} 吗？`);
+        if (!confirmed) {
+          return;
+        }
+
+        try {
+          await requestData("delete", {
+            method: "POST",
+            body: JSON.stringify({ id: record.id }),
+          });
+          closePreview();
+          await loadOverview();
+          await loadGalleries();
+          await loadRecords();
+          setStatus("删除成功。", "success");
+        } catch (error) {
+          setStatus(error.message || "删除失败。", "error");
+        }
+      }
+
+      async function loadOverview() {
+        const overview = await requestData("overview");
+        state.overview = overview;
+        refreshSummary(overview);
+      }
+
+      async function loadGalleries() {
+        const data = await requestData("galleries");
+        state.galleries = data.items || [];
+        if (state.gallery && !state.galleries.some((item) => item.gallery === state.gallery)) {
+          state.gallery = "";
+          state.page = 1;
+        }
+        syncGallerySelect();
+        renderGalleryList();
+      }
+
+      async function loadRecords() {
+        const params = new URLSearchParams({
+          page: String(state.page),
+          page_size: String(state.pageSize),
+          keyword: state.keyword,
+          gallery: state.gallery,
+          record_type: state.recordType,
+        });
+        const data = await requestData(`records?${params.toString()}`);
+        state.records = data.items || [];
+        state.total = data.pagination?.total || 0;
+        state.totalPages = data.pagination?.total_pages || 1;
+        state.page = data.pagination?.page || 1;
+        renderRecords();
+        void preloadRecordMedia(state.records);
+      }
+
+      async function bootstrap() {
+        setStatus("正在加载 Gacha 数据...", "info");
+        try {
+          await Promise.all([loadOverview(), loadGalleries(), loadRecords()]);
+          renderPendingFiles();
+          renderUploadResults();
+          setStatus("");
+        } catch (error) {
+          setStatus(error.message || "加载失败。", "error");
+        }
+      }
+
+      document.getElementById("refreshButton").addEventListener("click", () => {
+        void bootstrap();
+      });
+
+      document.getElementById("openUploadButton").addEventListener("click", () => {
+        openUpload();
+      });
+
+      document.getElementById("jumpUploadButton").addEventListener("click", () => {
+        openUpload(true);
+      });
+
+      document.getElementById("applyFilterButton").addEventListener("click", () => {
+        state.keyword = elements.keywordInput.value.trim();
+        state.gallery = elements.gallerySelect.value;
+        state.recordType = elements.typeSelect.value;
+        state.page = 1;
+        renderGalleryList();
+        void loadRecords();
+      });
+
+      document.getElementById("clearFilterButton").addEventListener("click", () => {
+        state.keyword = "";
+        state.gallery = "";
+        state.recordType = "all";
+        state.page = 1;
+        elements.keywordInput.value = "";
+        elements.gallerySelect.value = "";
+        elements.typeSelect.value = "all";
+        renderGalleryList();
+        void loadRecords();
+      });
+
+      elements.keywordInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          document.getElementById("applyFilterButton").click();
+        }
+      });
+
+      elements.gallerySelect.addEventListener("change", () => {
+        state.gallery = elements.gallerySelect.value;
+        state.page = 1;
+        renderGalleryList();
+        void loadRecords();
+      });
+
+      elements.typeSelect.addEventListener("change", () => {
+        state.recordType = elements.typeSelect.value;
+        state.page = 1;
+        void loadRecords();
+      });
+
+      elements.prevPageButton.addEventListener("click", () => {
+        if (state.page <= 1) {
+          return;
+        }
+        state.page -= 1;
+        void loadRecords();
+      });
+
+      elements.nextPageButton.addEventListener("click", () => {
+        if (state.page >= state.totalPages) {
+          return;
+        }
+        state.page += 1;
+        void loadRecords();
+      });
+
+      document.getElementById("closePreviewButton").addEventListener("click", closePreview);
+      elements.previewModal.addEventListener("click", (event) => {
+        if (event.target === elements.previewModal) {
+          closePreview();
+        }
+      });
+
+      document.getElementById("closeUploadButton").addEventListener("click", closeUpload);
+      elements.uploadModal.addEventListener("click", (event) => {
+        if (event.target === elements.uploadModal) {
+          closeUpload();
+        }
+      });
+
+      elements.uploadDropzone.addEventListener("click", () => {
+        elements.uploadFileInput.click();
+      });
+
+      elements.uploadDropzone.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        elements.uploadDropzone.classList.add("dragover");
+      });
+
+      elements.uploadDropzone.addEventListener("dragleave", () => {
+        elements.uploadDropzone.classList.remove("dragover");
+      });
+
+      elements.uploadDropzone.addEventListener("drop", (event) => {
+        event.preventDefault();
+        elements.uploadDropzone.classList.remove("dragover");
+        mergePendingFiles(event.dataTransfer?.files || []);
+      });
+
+      elements.uploadFileInput.addEventListener("change", (event) => {
+        mergePendingFiles(event.target.files || []);
+        elements.uploadFileInput.value = "";
+      });
+
+      elements.clearUploadButton.addEventListener("click", () => {
+        state.pendingFiles = [];
+        renderPendingFiles();
+      });
+
+      elements.submitUploadButton.addEventListener("click", () => {
+        void submitUpload();
+      });
+
+      bootstrap();
+
+      window.addEventListener("beforeunload", () => {
+        for (const value of mediaUrlCache.values()) {
+          URL.revokeObjectURL(value);
+        }
+        mediaUrlCache.clear();
+      });
+    </script>
+  </body>
+</html>
